@@ -2,7 +2,7 @@
 
 ## Product intent & audience
 
-- Single-page responsive portfolio for a CS undergraduate at University of Technology Sarawak (UTS), Malaysia, expected graduation 2027, CGPA 3.29/4.00.
+- Single-page responsive portfolio for a CS undergraduate at University of Technology Sarawak (UTS), Malaysia, expected graduation 2027.
 - Primary audience: recruiters and hiring managers; goal is securing internships in software dev, web dev, AI/ML, and software quality testing.
 - Content sections: Hero (name, "Computer Science Undergraduate | Aspiring Software Developer", intro, View My Projects + Download Resume buttons, GitHub link, portrait), About Me, Technical Skills, Projects, Education/Experience, Contact.
 - Skills grouped by category (Python/Java/C++; HTML/CSS/JavaScript; PyTorch/CNN/MobileNetV2; GitHub/VS Code/Flask) — no invented proficiency levels.

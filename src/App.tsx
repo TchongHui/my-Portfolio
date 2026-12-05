@@ -1,12 +1,12 @@
-import { useEffect, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import {
   ArrowDownRight,
   ArrowUpRight,
   Award,
   BrainCircuit,
-  BriefcaseBusiness,
   CalendarDays,
   Check,
+  ChevronLeft,
   ChevronRight,
   Code2,
   Download,
@@ -15,23 +15,21 @@ import {
   Github,
   GraduationCap,
   Layers3,
+  Linkedin,
   Mail,
   MapPin,
   Menu,
   Monitor,
-  Phone,
   Sparkles,
   X,
 } from 'lucide-react';
 import {
-  loadPortfolioContent,
   type PortfolioCertification,
   type PortfolioEducation,
   type PortfolioProfile,
   type PortfolioProject,
   type PortfolioSkill,
 } from '@/lib/portfolio';
-import { supabase } from '@/lib/supabase';
 
 const navigation = [
   { label: 'Home', href: '#top' },
@@ -40,29 +38,27 @@ const navigation = [
   { label: 'Projects', href: '#projects' },
   { label: 'Certifications', href: '#certifications' },
   { label: 'Education', href: '#education' },
-  { label: 'Contact', href: '#contact' },
 ];
 
 const fallbackProfile: PortfolioProfile = {
   full_name: 'TCHONG HUI',
-  headline: 'Computer Science Undergraduate | Aspiring Software Developer',
-  bio: 'I am a Computer Science undergraduate at the University of Technology Sarawak with a strong interest in Web Development and Artificial Intelligence. Through academic projects and practical experience, I have gained exposure to deep learning, machine learning, and web-based application development. I enjoy learning new technologies and building practical solutions to real-world problems.',
+  headline: 'Computer Science Undergraduate',
+  bio: 'A curious CS student who loves building things for the web and experimenting with machine learning. Always excited to learn, build, and solve real problems.',
   email: 'huitchong06@gmail.com',
   phone: '+60 16 390 5686',
   location: 'Kuching, Sarawak',
   degree: 'Bachelor of Computer Science',
   university: 'University of Technology Sarawak',
   expected_graduation: 2027,
-  cgpa: 3.29,
-  github_url: null,
+  github_url: 'https://github.com/TchongHui',
   resume_text: null,
 };
 
 const skillPresentation = [
-  { category: 'Programming', icon: Code2, description: 'Building reliable foundations with', accent: 'blue' },
-  { category: 'Web Development', icon: Monitor, description: 'Turning ideas into usable interfaces with', accent: 'cyan' },
-  { category: 'AI / Machine Learning', icon: BrainCircuit, description: 'Exploring intelligent systems through', accent: 'green' },
-  { category: 'Tools and Technologies', icon: Layers3, description: 'Working efficiently with a practical toolkit', accent: 'amber' },
+  { category: 'Programming', icon: Code2, description: 'Core languages for solving problems and building logic.', accent: 'blue' },
+  { category: 'Web Development', icon: Monitor, description: 'Designing responsive, accessible experiences for the web.', accent: 'cyan' },
+  { category: 'AI / Machine Learning', icon: BrainCircuit, description: 'Applying machine learning to ideas with real-world impact.', accent: 'green' },
+  { category: 'Tools and Technologies', icon: Layers3, description: 'Building, testing, and iterating with a practical toolkit.', accent: 'amber' },
 ] as const;
 
 const fallbackSkillItems: PortfolioSkill[] = [
@@ -72,14 +68,17 @@ const fallbackSkillItems: PortfolioSkill[] = [
   { category: 'Web Development', name: 'HTML', sort_order: 1 },
   { category: 'Web Development', name: 'CSS', sort_order: 2 },
   { category: 'Web Development', name: 'JavaScript', sort_order: 3 },
+  { category: 'Web Development', name: 'React', sort_order: 4 },
   { category: 'AI / Machine Learning', name: 'PyTorch', sort_order: 1 },
   { category: 'AI / Machine Learning', name: 'CNN', sort_order: 2 },
   { category: 'AI / Machine Learning', name: 'MobileNetV2', sort_order: 3 },
+  { category: 'AI / Machine Learning', name: 'ResNet18', sort_order: 4 },
+  { category: 'AI / Machine Learning', name: 'VGG16', sort_order: 5 },
+  { category: 'AI / Machine Learning', name: 'Grad-CAM', sort_order: 6 },
+  { category: 'AI / Machine Learning', name: 'Mel-Spectrogram', sort_order: 7 },
   { category: 'Tools and Technologies', name: 'GitHub', sort_order: 1 },
   { category: 'Tools and Technologies', name: 'Visual Studio Code', sort_order: 2 },
   { category: 'Tools and Technologies', name: 'Flask', sort_order: 3 },
-  { category: 'Tools and Technologies', name: 'Grad-CAM', sort_order: 4 },
-  { category: 'Tools and Technologies', name: 'Mel-Spectrogram', sort_order: 5 },
 ];
 
 const fallbackProjects: PortfolioProject[] = [
@@ -114,18 +113,18 @@ const fallbackCertifications: PortfolioCertification[] = [
     achievement_label: 'Participant',
     description: 'Participated in an AI Design Hackathon involving creative problem-solving and the exploration of artificial intelligence applications.',
     certificate_url: null,
-    image_url: null,
+    image_url: '/images/AIHackathon.png',
     sort_order: 1,
   },
   {
     title: 'ScienceDirect Virtual Training',
     organiser: 'Virtual Training',
-    date_label: 'Date to be added',
+    date_label: '23 July 2026',
     duration_label: null,
     achievement_label: null,
     description: 'Participated in a virtual training session related to academic research and the use of ScienceDirect resources.',
     certificate_url: null,
-    image_url: null,
+    image_url: '/images/ScienceDirectTraining.png',
     sort_order: 2,
   },
   {
@@ -136,7 +135,7 @@ const fallbackCertifications: PortfolioCertification[] = [
     achievement_label: '90% score',
     description: 'Completed a B2 CEFR-related learning programme under the InduTwin Smart Cities initiative.',
     certificate_url: null,
-    image_url: null,
+    image_url: '/images/InduTwinTraining.png',
     sort_order: 3,
   },
 ];
@@ -144,12 +143,21 @@ const fallbackCertifications: PortfolioCertification[] = [
 const fallbackEducation: PortfolioEducation[] = [
   {
     degree: 'Bachelor of Computer Science',
-    institution: 'University of Technology Sarawak (UTS)',
-    location: 'Sarawak, Malaysia',
-    date_label: 'Expected graduation · 2027',
-    result_label: 'Current CGPA · 3.29 / 4.00',
+    institution: 'University of Technology Sarawak',
+    location: 'Sibu, Sarawak',
+    date_label: '2024 — Present',
+    result_label: 'Currently enrolled · Expected graduation 2027',
     description: 'Exploring software development, web technologies, artificial intelligence, and machine learning through academic work and practical projects.',
     sort_order: 1,
+  },
+  {
+    degree: 'Foundation in Art',
+    institution: 'University of Technology Sarawak',
+    location: 'Sibu, Sarawak',
+    date_label: '2022 — 2023',
+    result_label: null,
+    description: 'Gained core foundational knowledge in computing concepts and introductory programming, establishing an early interest and smooth pathway into the Bachelor of Computer Science.',
+    sort_order: 2,
   },
 ];
 
@@ -158,6 +166,20 @@ const strengths = [
   'Willingness to learn',
   'Responsibility',
   'Self-motivation',
+];
+
+const aboutTabs = [
+  { id: 'overview', index: '01', label: 'Overview' },
+  { id: 'focus', index: '02', label: 'Focus areas' },
+  { id: 'strengths', index: '03', label: 'Strengths' },
+] as const;
+
+type AboutTabId = (typeof aboutTabs)[number]['id'];
+
+const aboutFocusAreas = [
+  { icon: Monitor, title: 'Web development', description: 'Building thoughtful, responsive experiences for the web.' },
+  { icon: BrainCircuit, title: 'Artificial intelligence', description: 'Exploring machine learning through hands-on projects.' },
+  { icon: Code2, title: 'Software development', description: 'Turning ideas into practical tools that solve real problems.' },
 ];
 
 const projectDetails: Record<string, string> = {
@@ -170,13 +192,14 @@ interface SectionHeadingProps {
   eyebrow: string;
   title: ReactNode;
   light?: boolean;
+  titleId?: string;
 }
 
-function SectionHeading({ index, eyebrow, title, light = false }: SectionHeadingProps) {
+function SectionHeading({ index, eyebrow, title, light = false, titleId }: SectionHeadingProps) {
   return (
     <div className={`section-heading${light ? ' section-heading-light' : ''}`}>
       <p className="section-kicker">{index} / {eyebrow}</p>
-      <h2>{title}</h2>
+      <h2 id={titleId}>{title}</h2>
     </div>
   );
 }
@@ -212,7 +235,11 @@ function CertificateCard({ certificate, onPreview }: CertificateCardProps) {
   return (
     <article className="certificate-card">
       <div className="certificate-card-top"><span className="certificate-index">0{certificate.sort_order}</span><Award size={21} /></div>
-      <div className="certificate-placeholder"><FileText size={23} /><span>{hasAsset ? 'Certificate asset' : 'Certificate image placeholder'}</span></div>
+      <div className={`certificate-placeholder${certificate.image_url ? ' has-image' : ''}`}>
+        {certificate.image_url
+          ? <img src={certificate.image_url} alt={`${certificate.title} certificate`} loading="lazy" />
+          : <><FileText size={23} /><span>{certificate.certificate_url ? 'Certificate document' : 'Certificate image placeholder'}</span></>}
+      </div>
       <div className="certificate-body">
         <h3>{certificate.title}</h3>
         <p>{certificate.description}</p>
@@ -228,7 +255,7 @@ function CertificateCard({ certificate, onPreview }: CertificateCardProps) {
 
 function handleResumeDownload(event: MouseEvent<HTMLAnchorElement>, profile: PortfolioProfile): void {
   event.preventDefault();
-  const resume = profile.resume_text ?? `${profile.full_name}\n${profile.headline}\n\n${profile.university}\nExpected graduation: ${profile.expected_graduation} | CGPA: ${profile.cgpa.toFixed(2)} / 4.00\n\n${profile.bio}\n\nContact\n${profile.email} | ${profile.location ?? ''}`;
+  const resume = profile.resume_text ?? `${profile.full_name}\n${profile.headline}\n\n${profile.university}\nExpected graduation: ${profile.expected_graduation}\n\n${profile.bio}\n\nContact\n${profile.email} | ${profile.location ?? ''}`;
   const blob = new Blob([resume], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -240,31 +267,22 @@ function handleResumeDownload(event: MouseEvent<HTMLAnchorElement>, profile: Por
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
-  const [profile, setProfile] = useState<PortfolioProfile>(fallbackProfile);
-  const [skillItems, setSkillItems] = useState<PortfolioSkill[]>(fallbackSkillItems);
-  const [projectItems, setProjectItems] = useState<PortfolioProject[]>(fallbackProjects);
-  const [certificationItems, setCertificationItems] = useState<PortfolioCertification[]>(fallbackCertifications);
-  const [educationItems, setEducationItems] = useState<PortfolioEducation[]>(fallbackEducation);
-  const [contentError, setContentError] = useState<string>('');
-  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
-  const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-  const [contactError, setContactError] = useState<string>('');
+  const profile = fallbackProfile;
+  const skillItems = fallbackSkillItems;
+  const projectItems = fallbackProjects;
+  const certificationItems = fallbackCertifications;
+  const educationItems = fallbackEducation;
+  const [activeAboutTab, setActiveAboutTab] = useState<AboutTabId>('overview');
+  const aboutTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const skillsCylinderRef = useRef<HTMLDivElement | null>(null);
+  const [skillsCylinderRadius, setSkillsCylinderRadius] = useState<number>(
+    140 / Math.tan(Math.PI / fallbackSkillItems.length),
+  );
+  const [skillRotationStep, setSkillRotationStep] = useState<number>(0);
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
   const [selectedCertificate, setSelectedCertificate] = useState<PortfolioCertification | null>(null);
   const [visibleSections, setVisibleSections] = useState<Record<string, boolean>>({});
   const [activeSection, setActiveSection] = useState<string>('top');
-
-  useEffect(() => {
-    void loadPortfolioContent()
-      .then((content) => {
-        setProfile(content.profile);
-        setSkillItems(content.skills);
-        setProjectItems(content.projects);
-        setCertificationItems(content.certifications);
-        setEducationItems(content.education);
-      })
-      .catch(() => setContentError('Live portfolio content is temporarily unavailable. Showing the saved profile while we reconnect.'));
-  }, []);
 
   useEffect(() => {
     const revealObserver = new IntersectionObserver(
@@ -300,6 +318,44 @@ function App() {
       .filter((item) => item.category === skill.category)
       .map((item) => item.name === 'Convolutional Neural Networks' ? 'CNN' : item.name),
   }));
+  const totalSkillCount = skillCards.reduce((total, skill) => total + skill.items.length, 0);
+  const cylinderSkillCards = skillCards.flatMap(({ category, icon, description, accent, items }) =>
+    items.map((name) => ({ category, icon, description, accent, name })),
+  );
+  const activeSkillIndex = ((skillRotationStep % cylinderSkillCards.length) + cylinderSkillCards.length) % cylinderSkillCards.length;
+  const rotateSkillTo = (targetIndex: number): void => {
+    setSkillRotationStep((currentStep) => {
+      const currentIndex = ((currentStep % cylinderSkillCards.length) + cylinderSkillCards.length) % cylinderSkillCards.length;
+      const forwardSteps = (targetIndex - currentIndex + cylinderSkillCards.length) % cylinderSkillCards.length;
+      const shortestSteps = forwardSteps > cylinderSkillCards.length / 2 ? forwardSteps - cylinderSkillCards.length : forwardSteps;
+      return currentStep + shortestSteps;
+    });
+  };
+  const moveSkillFocus = (direction: number): void => {
+    setSkillRotationStep((current) => current + direction);
+  };
+
+  useEffect(() => {
+    const scene = skillsCylinderRef.current;
+    const firstPanel = scene?.querySelector<HTMLElement>('.skills-cylinder-panel');
+    if (!scene || !firstPanel) return;
+
+    const updateRadius = (): void => {
+      const panelWidth = firstPanel.offsetWidth;
+      const panelCount = scene.querySelectorAll('.skills-cylinder-panel').length;
+      if (panelWidth === 0 || panelCount < 2) return;
+
+      const radius = panelWidth / (2 * Math.tan(Math.PI / panelCount));
+      setSkillsCylinderRadius((currentRadius) => (
+        Math.abs(currentRadius - radius) < 0.5 ? currentRadius : radius
+      ));
+    };
+    const resizeObserver = new ResizeObserver(updateRadius);
+    resizeObserver.observe(firstPanel);
+    updateRadius();
+
+    return () => resizeObserver.disconnect();
+  }, [cylinderSkillCards.length]);
   const projectCards = projectItems.map((project) => ({
     ...project,
     icon: project.featured ? BrainCircuit : Monitor,
@@ -308,23 +364,45 @@ function App() {
 
   const closeMenu = (): void => setIsMenuOpen(false);
 
-  const handleContactSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    setContactStatus('sending');
-    setContactError('');
-    try {
-      const { error } = await supabase.from('contact_messages').insert({
-        name: contactForm.name.trim(),
-        email: contactForm.email.trim(),
-        message: contactForm.message.trim(),
-      });
-      if (error) throw error;
-      setContactForm({ name: '', email: '', message: '' });
-      setContactStatus('success');
-    } catch {
-      setContactStatus('error');
-      setContactError('Your message could not be sent right now. Please email me directly instead.');
+  const handleAboutTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, currentIndex: number): void => {
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % aboutTabs.length;
+        break;
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + aboutTabs.length) % aboutTabs.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = aboutTabs.length - 1;
+        break;
+      default:
+        return;
     }
+
+    event.preventDefault();
+    setActiveAboutTab(aboutTabs[nextIndex].id);
+    aboutTabRefs.current[nextIndex]?.focus();
+  };
+
+  const handleProfileCardPointerMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const pointerX = (event.clientX - bounds.left) / bounds.width;
+    const pointerY = (event.clientY - bounds.top) / bounds.height;
+    event.currentTarget.style.setProperty('--tilt-x', `${(0.5 - pointerY) * 14}deg`);
+    event.currentTarget.style.setProperty('--tilt-y', `${(pointerX - 0.5) * 14}deg`);
+    event.currentTarget.style.setProperty('--tilt-scale', '1.035');
+  };
+
+  const resetProfileCardTilt = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    event.currentTarget.style.setProperty('--tilt-x', '0deg');
+    event.currentTarget.style.setProperty('--tilt-y', '0deg');
+    event.currentTarget.style.setProperty('--tilt-scale', '1');
   };
 
   return (
@@ -358,22 +436,203 @@ function App() {
               </div>
               <div className="hero-meta hero-entry hero-entry-6"><a href={`mailto:${profile.email}`}><Mail size={15} /> {profile.email}</a><span><MapPin size={15} /> {profile.location}</span></div>
             </div>
-            <div className="hero-visual hero-entry hero-entry-visual" aria-label="Developer-themed profile placeholder">
+            <div className="hero-visual hero-entry hero-entry-visual" aria-label="3D profile avatar card">
               <div className="visual-grid" /><div className="visual-orbit visual-orbit-one" /><div className="visual-orbit visual-orbit-two" />
-              <div className="profile-card"><div className="profile-card-top"><span>PROFILE / 2026</span><Sparkles size={15} /></div><div className="portrait-placeholder"><div className="portrait-halo" /><div className="portrait-initials">TH</div><div className="portrait-spark portrait-spark-one" /><div className="portrait-spark portrait-spark-two" /></div><div className="profile-card-bottom"><div><strong>{profile.full_name}</strong><span>CS undergraduate</span></div><span className="status-badge"><span /> Available</span></div></div>
+              <div className="profile-card" onPointerMove={handleProfileCardPointerMove} onPointerLeave={resetProfileCardTilt} onPointerCancel={resetProfileCardTilt}>
+                <div className="profile-card-top"><span>PROFILE / 2026</span><Sparkles size={15} /></div>
+                <div className="portrait-placeholder">
+                  <img src="/images/Firefly.png" alt={`3D avatar of ${profile.full_name}`} />
+                  <div className="portrait-spark portrait-spark-one" /><div className="portrait-spark portrait-spark-two" />
+                </div>
+                <div className="profile-card-bottom"><div><strong>{profile.full_name}</strong><span>CS undergraduate</span></div><span className="status-badge"><span /> Available</span></div>
+              </div>
               <div className="floating-note note-one"><span>01</span><strong>Curious mind</strong></div><div className="floating-note note-two"><span>02</span><strong>Always learning</strong></div>
             </div>
           </div>
           <a className="scroll-cue hero-entry hero-entry-7" href="#about"><span>Scroll to explore</span><ArrowDownRight size={16} /></a>
-          {contentError && <p className="content-notice page-width">{contentError}</p>}
         </section>
 
-        <section id="about" className={`section-pad light-section reveal-section${visibleSections.about ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="about-title">
-          <div className="page-width about-grid"><SectionHeading index="01" eyebrow="About me" title={<>A builder with a <em>curious</em> mindset.</>} /><div className="about-content"><p className="lead-copy">I am currently pursuing a Bachelor of Computer Science at {profile.university}, with an expected graduation year of {profile.expected_graduation}.</p><p>My academic journey has allowed me to explore different areas of computing, particularly software development, web technologies, and artificial intelligence.</p><p>Through my Final Year Project, I have gained practical experience in implementing deep learning models and integrating machine learning functionality into a web-based application. I am continuously improving my technical skills and looking forward to gaining real-world industry experience through an internship opportunity.</p><div className="about-facts"><div className="fact"><GraduationCap size={18} /><div><span>Programme</span><strong>{profile.degree}</strong></div></div><div className="fact"><MapPin size={18} /><div><span>University</span><strong>{profile.university}</strong></div></div><div className="fact"><CalendarDays size={18} /><div><span>Graduation</span><strong>{profile.expected_graduation}</strong></div></div><div className="fact"><Award size={18} /><div><span>Current CGPA</span><strong>{profile.cgpa.toFixed(2)} / 4.00</strong></div></div></div><div className="strengths-row">{strengths.map((strength) => <span key={strength}><Check size={13} /> {strength}</span>)}</div></div></div>
+        <section id="about" className={`section-pad light-section about-section reveal-section${visibleSections.about ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="about-title">
+          <div className="page-width about-shell">
+            <SectionHeading index="01" eyebrow="About me" title={<>A builder with a <em>curious</em> mindset.</>} />
+            <div className="about-interface">
+              <div className="about-tabs" role="tablist" aria-label="About me topics">
+                {aboutTabs.map((tab, index) => (
+                  <button
+                    aria-controls="about-tabpanel"
+                    aria-selected={activeAboutTab === tab.id}
+                    className={`about-tab${activeAboutTab === tab.id ? ' is-active' : ''}`}
+                    id={`about-tab-${tab.id}`}
+                    key={tab.id}
+                    onClick={() => setActiveAboutTab(tab.id)}
+                    onKeyDown={(event) => handleAboutTabKeyDown(event, index)}
+                    ref={(element) => { aboutTabRefs.current[index] = element; }}
+                    role="tab"
+                    tabIndex={activeAboutTab === tab.id ? 0 : -1}
+                    type="button"
+                  >
+                    <span className="about-tab-index">{tab.index}</span>{tab.label}
+                  </button>
+                ))}
+              </div>
+              <div
+                aria-labelledby={`about-tab-${activeAboutTab}`}
+                className="about-panel"
+                id="about-tabpanel"
+                key={activeAboutTab}
+                role="tabpanel"
+                tabIndex={0}
+              >
+                {activeAboutTab === 'overview' && (
+                  <div className="about-panel-layout">
+                    <div className="about-panel-copy">
+                      <p className="about-panel-kicker"><Sparkles size={14} /> PROFILE / 01</p>
+                      <h3>Who Am I</h3>
+                      <p className="about-panel-lead">I am pursuing a Bachelor of Computer Science at {profile.university}, with graduation expected in {profile.expected_graduation}.</p>
+                      <p>My academic work has led me to explore software development, web technologies, and artificial intelligence. I enjoy turning what I learn into useful, real-world projects.</p>
+                    </div>
+                    <div className="about-profile-facts">
+                      <div className="about-fact"><GraduationCap size={19} /><div><span>Programme</span><strong>{profile.degree}</strong></div></div>
+                      <div className="about-fact"><MapPin size={19} /><div><span>Based in</span><strong>{profile.location}</strong></div></div>
+                      <div className="about-fact"><CalendarDays size={19} /><div><span>Graduation</span><strong>{profile.expected_graduation}</strong></div></div>
+                    </div>
+                  </div>
+                )}
+                {activeAboutTab === 'focus' && (
+                  <div className="about-focus-panel">
+                    <div className="about-panel-copy">
+                      <p className="about-panel-kicker"><Code2 size={14} /> FOCUS / 02</p>
+                      <h3>Areas I am excited to explore.</h3>
+                      <p>From creating web experiences to experimenting with intelligent systems, I am motivated by projects that combine curiosity with practical impact.</p>
+                    </div>
+                    <div className="about-focus-grid">
+                      {aboutFocusAreas.map(({ icon: Icon, title, description }) => (
+                        <article className="about-focus-card" key={title}>
+                          <Icon size={20} />
+                          <h4>{title}</h4>
+                          <p>{description}</p>
+                        </article>
+                      ))}
+                    </div>
+                    <div className="about-project-note"><BrainCircuit size={17} /><span>Currently applying deep learning to a voice forensics dashboard as my final year project.</span></div>
+                  </div>
+                )}
+                {activeAboutTab === 'strengths' && (
+                  <div className="about-strength-panel">
+                    <div className="about-panel-copy">
+                      <p className="about-panel-kicker"><Check size={14} /> APPROACH / 03</p>
+                      <h3>How I learn and work.</h3>
+                      <p>I value steady growth, clear communication, and taking ownership of the work in front of me.</p>
+                    </div>
+                    <ul className="about-strength-list">
+                      {strengths.map((strength, index) => (
+                        <li className="about-strength-item" key={strength}>
+                          <span className="about-strength-index">0{index + 1}</span>
+                          <span>{strength}</span>
+                          <Check size={16} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </section>
 
         <section id="skills" className={`section-pad navy-section reveal-section${visibleSections.skills ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="skills-title">
-          <div className="page-width"><SectionHeading index="02" eyebrow="Technical skills" title={<>Skills that turn ideas<br /><em>into working products.</em></>} light /><div className="skills-grid">{skillCards.map((skill) => { const Icon = skill.icon; return <article className={`skill-card skill-${skill.accent}`} key={skill.category}><div className="skill-icon"><Icon size={21} /></div><h3>{skill.category}</h3><p>{skill.description}</p><div className="skill-tags">{skill.items.map((item) => <span key={item}>{item}</span>)}</div></article>; })}</div></div>
+          <div className="page-width">
+            <SectionHeading index="02" eyebrow="Technical skills" title={<>Skills that turn ideas<br /><em>into working products.</em></>} light />
+            <p className="skills-cylinder-intro">A living map of the tools and disciplines I use to turn curiosity into practical work.</p>
+            <div
+              aria-label={`Interactive 3D cylinder carousel of ${cylinderSkillCards.length} technical skills`}
+              className="skills-cylinder-stage"
+              ref={skillsCylinderRef}
+              role="region"
+            >
+              <div className="skills-cylinder-track" aria-hidden="true">
+                <span />
+                <span />
+              </div>
+              <div
+                className="skills-cylinder-wheel"
+                style={{
+                  transform: `translateZ(-${skillsCylinderRadius}px) rotateY(${-skillRotationStep * (360 / cylinderSkillCards.length)}deg)`,
+                }}
+              >
+                <ul className="skills-cylinder-panels" aria-label="Technical skills">
+                  {cylinderSkillCards.map((skill, index) => {
+                    const Icon = skill.icon;
+                    const panelAngle = index * (360 / cylinderSkillCards.length);
+                    return (
+                      <li
+                        aria-hidden={activeSkillIndex !== index}
+                        className={`skills-cylinder-panel${activeSkillIndex === index ? ' is-focused' : ''}`}
+                        key={`${skill.category}-${skill.name}`}
+                        style={{
+                          transform: `translate(-50%, -50%) rotateY(${panelAngle}deg) translateZ(${skillsCylinderRadius}px)`,
+                        }}
+                      >
+                        <article
+                          aria-label={`${skill.name}, ${skill.category}. Select to rotate to the front.`}
+                          aria-pressed={activeSkillIndex === index}
+                          className={`skills-cylinder-card orbit-card-${skill.accent}`}
+                          onClick={() => rotateSkillTo(index)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              rotateSkillTo(index);
+                            }
+                          }}
+                          role="button"
+                          tabIndex={activeSkillIndex === index ? 0 : -1}
+                        >
+                          <div className="skills-cylinder-card-top">
+                            <span>SKILL / {String(index + 1).padStart(2, '0')}</span>
+                            <Icon size={19} />
+                          </div>
+                          <h3>{skill.name}</h3>
+                          <p>{skill.description}</p>
+                          <div className="skills-cylinder-card-footer">
+                            <span>{skill.category}</span>
+                            {activeSkillIndex === index && <span className="skills-cylinder-focus">IN FOCUS</span>}
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+            <div className="skills-cylinder-controls" aria-label="Skill carousel navigation" role="group">
+              <button className="skills-cylinder-arrow" type="button" aria-label="Previous skill" onClick={() => moveSkillFocus(-1)}>
+                <ChevronLeft size={18} />
+              </button>
+              <div className="skills-cylinder-selection" aria-live="polite">
+                <span>{String(activeSkillIndex + 1).padStart(2, '0')} / {String(cylinderSkillCards.length).padStart(2, '0')}</span>
+                <strong>{cylinderSkillCards[activeSkillIndex].name}</strong>
+                <small>{cylinderSkillCards[activeSkillIndex].category}</small>
+              </div>
+              <div className="skills-cylinder-pagination" role="group" aria-label="Choose a skill">
+                {cylinderSkillCards.map((skill, index) => (
+                  <button
+                    aria-label={`Show ${skill.name} (${skill.category})`}
+                    aria-pressed={activeSkillIndex === index}
+                    className={activeSkillIndex === index ? 'is-active' : undefined}
+                    key={`${skill.category}-${skill.name}`}
+                    onClick={() => rotateSkillTo(index)}
+                    title={skill.name}
+                    type="button"
+                  />
+                ))}
+              </div>
+              <button className="skills-cylinder-arrow" type="button" aria-label="Next skill" onClick={() => moveSkillFocus(1)}>
+                <ChevronRight size={18} />
+              </button>
+            </div>
+            <p className="skills-cylinder-hint">Select a visible panel or use the controls to rotate the cylinder.</p>
+            <p className="skills-cylinder-total">{totalSkillCount} skills · {skillCards.length} disciplines</p>
+          </div>
         </section>
 
         <section id="projects" className={`section-pad light-section projects-section reveal-section${visibleSections.projects ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="projects-title">
@@ -385,10 +644,69 @@ function App() {
         </section>
 
         <section id="education" className={`section-pad experience-section reveal-section${visibleSections.education ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="education-title">
-          <div className="page-width experience-grid"><div><SectionHeading index="05" eyebrow="Education" title={<>Grounded in <em>fundamentals.</em></>} /><p className="section-description">A growing foundation in computing, strengthened through practical projects and continuous exploration.</p></div><div className="timeline">{educationItems.map((education) => <article className="timeline-item" key={`${education.degree}-${education.institution}`}><div className="timeline-marker"><GraduationCap size={16} /></div><div className="timeline-content"><div className="timeline-meta"><span>{education.date_label}</span><span>{education.location}</span></div><h3>{education.degree}</h3><p className="timeline-institution">{education.institution}</p><p>{education.description}</p>{education.result_label && <span className="education-result">{education.result_label}</span>}</div></article>)}<article className="timeline-item"><div className="timeline-marker"><BriefcaseBusiness size={16} /></div><div className="timeline-content"><div className="timeline-meta"><span>Availability</span><span>March — August 2027</span></div><h3>Open to internship opportunities</h3><p>Especially interested in software development, web development, artificial intelligence, machine learning, and software quality testing.</p></div></article></div></div>
+          <div className="page-width education-layout">
+            <div className="education-intro">
+              <SectionHeading index="05" eyebrow="Education" titleId="education-title" title={<>From foundational studies<br /><em>to computer science.</em></>} />
+              <p className="section-description">My academic journey at the University of Technology Sarawak began with a foundation year and continues through a Bachelor of Computer Science.</p>
+            </div>
+            <ol className="education-timeline" aria-label="Education history">
+              {educationItems.map((education, index) => (
+                <li className={`education-entry${index === 0 ? ' is-current' : ''}`} key={`${education.degree}-${education.institution}`}>
+                  <span className="education-marker" aria-hidden="true"><GraduationCap size={19} /></span>
+                  <article className="education-card">
+                    <div className="education-card-top">
+                      <span className="education-date"><CalendarDays size={14} /> {education.date_label}</span>
+                      {education.result_label && <span className="education-result">{education.result_label}</span>}
+                    </div>
+                    <h3>{education.degree}</h3>
+                    <div className="education-institution">
+                      <img className="education-logo" src="/images/UTSlogo.png" alt="" aria-hidden="true" loading="lazy" />
+                      <strong>{education.institution}</strong>
+                      {education.location && <span><MapPin size={14} /> {education.location}</span>}
+                    </div>
+                    {education.description && <p>{education.description}</p>}
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
-        <section id="contact" className={`contact-section section-pad reveal-section${visibleSections.contact ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="contact-title"><div className="page-width contact-inner"><div className="contact-copy"><p className="section-kicker">06 / Let&apos;s connect</p><h2 id="contact-title">Ready to learn,<br /><em>build, and contribute.</em></h2><p>I am currently looking for internship opportunities where I can apply my technical knowledge, gain practical industry experience, and continue developing my skills.</p><div className="contact-details contact-details-inline"><a href={`mailto:${profile.email}`}><Mail size={16} /> {profile.email}</a><span><Phone size={16} /> {profile.phone}</span></div></div><div className="contact-actions"><form className="contact-form" onSubmit={handleContactSubmit}><label htmlFor="contact-name">Your name</label><input id="contact-name" type="text" value={contactForm.name} onChange={(event) => setContactForm({ ...contactForm, name: event.target.value })} required maxLength={120} /><label htmlFor="contact-email">Email address</label><input id="contact-email" type="email" value={contactForm.email} onChange={(event) => setContactForm({ ...contactForm, email: event.target.value })} required maxLength={254} /><label htmlFor="contact-message">Message</label><textarea id="contact-message" value={contactForm.message} onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })} required maxLength={4000} rows={4} /><button className="button button-light" type="submit" disabled={contactStatus === 'sending'}>{contactStatus === 'sending' ? 'Sending message…' : 'Send message'} <ArrowUpRight size={17} /></button>{contactStatus === 'success' && <p className="form-success">Thanks — your message has been sent.</p>}{contactError && <p className="form-error">{contactError}</p>}</form></div></div></section>
+        <section id="contact" className={`contact-section section-pad reveal-section${visibleSections.contact ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="contact-title">
+          <div className="page-width contact-inner">
+            <div className="contact-copy">
+              <p className="section-kicker">06 / Let&apos;s connect</p>
+              <p className="contact-status eyebrow"><span className="eyebrow-dot" aria-hidden="true" /> SEEKING INTERNSHIP · MARCH — AUGUST 2027</p>
+              <h2 id="contact-title">Ready to learn,<br /><em>build, and contribute.</em></h2>
+              <p>I am currently looking for <strong className="contact-opportunity-highlight">internship opportunities</strong> where I can apply my technical knowledge, gain practical industry experience, and continue developing my skills.</p>
+              <ul className="contact-intents" aria-label="Internship interests">
+                <li>Software Development</li>
+                <li>Web Development</li>
+                <li>AI / ML</li>
+              </ul>
+            </div>
+            <div className="contact-options" aria-label="Official contact channels">
+              <a className="contact-option" href={`mailto:${profile.email}`}>
+                <span className="contact-option-icon" aria-hidden="true"><Mail size={19} /></span>
+                <span className="contact-option-copy">
+                  <span className="contact-option-label">EMAIL</span>
+                  <strong>{profile.email}</strong>
+                  <span className="contact-option-note">For internship inquiries &amp; opportunities.</span>
+                </span>
+                <ArrowUpRight className="contact-option-arrow" size={18} aria-hidden="true" />
+              </a>
+              <a className="contact-option" href="https://www.linkedin.com/in/tchong-hui-b4463a354/" target="_blank" rel="noreferrer">
+                <span className="contact-option-icon" aria-hidden="true"><Linkedin size={19} /></span>
+                <span className="contact-option-copy">
+                  <span className="contact-option-label">LINKEDIN</span>
+                  <strong>Tchong Hui</strong>
+                  <span className="contact-option-note">Connect and message me on LinkedIn</span>
+                </span>
+                <ArrowUpRight className="contact-option-arrow" size={18} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="site-footer"><div className="page-width footer-inner"><span>© 2026 {profile.full_name}</span><div className="footer-links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div><a href="#top">Back to top <ArrowUpRight size={14} /></a></div></footer>
