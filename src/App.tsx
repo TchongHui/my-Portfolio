@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -280,18 +280,6 @@ function CertificateCard({ certificate, onPreview }: CertificateCardProps) {
   );
 }
 
-function handleResumeDownload(event: MouseEvent<HTMLAnchorElement>, profile: PortfolioProfile): void {
-  event.preventDefault();
-  const resume = profile.resume_text ?? `${profile.full_name}\n${profile.headline}\n\n${profile.university}\nExpected graduation: ${profile.expected_graduation}\n\n${profile.bio}\n\nContact\n${profile.email} | ${profile.location ?? ''}`;
-  const blob = new Blob([resume], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'Tchong-Hui-Resume.txt';
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const profile = fallbackProfile;
@@ -458,7 +446,7 @@ function App() {
               <p className="hero-intro hero-entry hero-entry-4">{profile.bio}</p>
               <div className="hero-actions hero-entry hero-entry-5">
                 <a className="button button-primary" href="#projects">View my projects <ArrowDownRight size={17} /></a>
-                <a className="button button-ghost" href="#resume" onClick={(event) => handleResumeDownload(event, profile)}>Download resume <Download size={16} /></a>
+                <a className="button button-ghost" href="/documents/TCHONG-HUI-Resume.pdf" download="TCHONG-HUI-Resume.pdf">Download resume <Download size={16} /></a>
                 {profile.github_url ? <a className="button button-outline" href={profile.github_url} target="_blank" rel="noreferrer">Visit GitHub <Github size={16} /></a> : <button className="button button-outline button-disabled" type="button" disabled>GitHub URL pending <Github size={16} /></button>}
               </div>
               <div className="hero-meta hero-entry hero-entry-6"><a href={`mailto:${profile.email}`}><Mail size={15} /> {profile.email}</a><span><MapPin size={15} /> {profile.location}</span></div>
