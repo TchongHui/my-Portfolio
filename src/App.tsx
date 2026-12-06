@@ -84,11 +84,11 @@ const fallbackSkillItems: PortfolioSkill[] = [
 const fallbackProjects: PortfolioProject[] = [
   {
     project_number: '01',
-    category: 'Final year project · Deep learning · Web dashboard',
+    category: 'Final Year Project | Research & Development | AI / Machine Learning',
     title: 'RVC Voice Forensic Dashboard',
-    description: 'A web-based deep learning forensic dashboard designed to classify real human singing voices and AI-generated RVC singing voices.',
-    tags: ['Python', 'PyTorch', 'MobileNetV2', 'CNN', 'Flask', 'Demucs'],
-    highlights: ['Binary classification of Real and Fake singing voices', 'Audio preprocessing and Mel-spectrogram generation', 'Audio upload, analysis, and Grad-CAM visualisation'],
+    description: 'Conducted research and implemented a deep learning-based system to distinguish between authentic human singing voices and AI-generated RVC singing voices.',
+    tags: ['Python', 'PyTorch', 'CNN', 'MobileNetV2', 'ResNet18', 'Flask', 'Demucs', 'Grad-CAM'],
+    highlights: ['Real and AI-generated singing voice datasets', 'CNN model experiments using ResNet18 and MobileNetV2', 'Flask audio-analysis dashboard with Grad-CAM visualisation'],
     featured: true,
     sort_order: 1,
   },
@@ -96,9 +96,9 @@ const fallbackProjects: PortfolioProject[] = [
     project_number: '02',
     category: 'Frontend development · Group project',
     title: 'Educational Website',
-    description: 'A group project focused on designing and developing an educational website, with an emphasis on frontend design and user interface.',
-    tags: ['JavaScript', 'Node.js', 'HTML', 'CSS'],
-    highlights: ['Responsive interface for undergraduate students', 'Frontend-focused learning resource experience', 'Designed and developed as a group project'],
+    description: 'A group project involving the design and implementation of a complete educational website for undergraduate students, with my main responsibility focused on frontend design and user interface.',
+    tags: ['HTML', 'CSS', 'JavaScript'],
+    highlights: ['Educational website for undergraduate students', 'Frontend design, page layouts, and visual presentation', 'User interface implemented with HTML, CSS, and JavaScript'],
     featured: false,
     sort_order: 2,
   },
@@ -183,9 +183,16 @@ const aboutFocusAreas = [
 ];
 
 const projectDetails: Record<string, string> = {
-  'RVC Voice Forensic Dashboard': 'This project brings together audio preprocessing, deep learning classification, and explainable model output in one web-based forensic workflow.',
-  'Educational Website': 'This group project focused on frontend design and user interface work for a learning-oriented website using JavaScript, Node.js, HTML, and CSS.',
+  'RVC Voice Forensic Dashboard': 'The dashboard combines prepared voice datasets, PyTorch model experiments, a Flask audio-analysis workflow, and Grad-CAM explanations in one forensic interface.',
+  'Educational Website': 'Contributed to the frontend design of the educational website, focusing on page layouts, visual presentation, and user interface using HTML, CSS, and JavaScript.',
 };
+
+const projectInvolvement = [
+  { title: 'Research & Dataset Preparation', description: 'Prepared real and AI-generated singing voice datasets for model training.' },
+  { title: 'Deep Learning', description: 'Implemented and tested CNN models, including ResNet18 and MobileNetV2, using PyTorch.' },
+  { title: 'Web Development', description: 'Built a Flask-based dashboard for users to upload and analyse singing audio.' },
+  { title: 'Model Visualisation', description: 'Used Grad-CAM to highlight audio features influencing model predictions.' },
+];
 
 interface SectionHeadingProps {
   index: string;
@@ -209,17 +216,37 @@ interface ProjectPreviewProps {
 }
 
 function ProjectPreview({ featured }: ProjectPreviewProps) {
-  const labels = featured ? ['Main dashboard', 'Mel-spectrogram', 'Grad-CAM results'] : ['Homepage layout', 'Learning interface'];
+  if (!featured) {
+    return (
+      <div className="project-gallery" role="group" aria-label="Educational website screenshots">
+        <figure className="project-gallery-item">
+          <img src="/images/educational-website-homepage.png" alt="EduBook educational website homepage with university life resources and new arrivals." loading="lazy" />
+          <figcaption>Homepage</figcaption>
+        </figure>
+        <figure className="project-gallery-item">
+          <img src="/images/educational-website-bookstore.png" alt="EduBook bookstore page with textbook categories and student offers." loading="lazy" />
+          <figcaption>Bookstore</figcaption>
+        </figure>
+      </div>
+    );
+  }
+
   return (
-    <div className={`project-preview${featured ? ' is-featured' : ''}`}>
-      <div className="preview-toolbar"><span>SCREENSHOT PLACEHOLDER</span><span>UI / 0{featured ? '1' : '2'}</span></div>
-      <div className="preview-panels">
-        {labels.map((label, index) => (
-          <div className={`preview-panel preview-panel-${index + 1}`} key={label}>
-            <span className="preview-panel-icon">{featured ? (index === 0 ? '◫' : index === 1 ? '∿' : '✦') : index === 0 ? '⌂' : '▦'}</span>
-            <span>{label}</span>
-          </div>
-        ))}
+    <div
+      aria-label="RVC Voice Forensic Dashboard. Showing the real human result; hover to view the fake result."
+      className="project-preview is-featured project-preview-featured"
+      role="img"
+    >
+      <div className="preview-toolbar">
+        <span>SCREENSHOT PREVIEW</span>
+        <span className="preview-result-status">
+          <span className="preview-result-status-human">REAL / AUTHENTIC</span>
+          <span className="preview-result-status-fake">FAKE / AI-GENERATED</span>
+        </span>
+      </div>
+      <div className="preview-result-stage" aria-hidden="true">
+        <img className="preview-result-image preview-result-image-human" src="/images/rvc-real-human-dashboard.png" alt="" />
+        <img className="preview-result-image preview-result-image-fake" src="/images/rvc-fake-result-dashboard.png" alt="" />
       </div>
     </div>
   );
@@ -489,7 +516,8 @@ function App() {
                       <p className="about-panel-kicker"><Sparkles size={14} /> PROFILE / 01</p>
                       <h3>Who Am I</h3>
                       <p className="about-panel-lead">I am pursuing a Bachelor of Computer Science at {profile.university}, with graduation expected in {profile.expected_graduation}.</p>
-                      <p>My academic work has led me to explore software development, web technologies, and artificial intelligence. I enjoy turning what I learn into useful, real-world projects.</p>
+                      <p>Through my academic projects, I have gained hands-on experience in applying programming and technical concepts to practical tasks. I enjoy learning new technologies, solving problems, and turning ideas into working solutions.</p>
+                        <p>Currently, I am working on my Final Year Project, which involves implementing deep learning models for a RVC voice detection forensic dashboard.</p>
                     </div>
                     <div className="about-profile-facts">
                       <div className="about-fact"><GraduationCap size={19} /><div><span>Programme</span><strong>{profile.degree}</strong></div></div>
@@ -636,7 +664,61 @@ function App() {
         </section>
 
         <section id="projects" className={`section-pad light-section projects-section reveal-section${visibleSections.projects ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="projects-title">
-          <div className="page-width"><div className="projects-header"><SectionHeading index="03" eyebrow="Featured projects" title={<>Projects with <em>purpose.</em></>} /><p className="projects-summary">Academic work where research, design, and implementation meet. Project visuals remain clearly marked placeholders until real screenshots are supplied.</p></div><div className="projects-list">{projectCards.map((project) => { const Icon = project.icon; const isExpanded = expandedProject === project.title; return <article className={`project-card ${project.tone}`} key={project.title}><div className="project-number">{project.project_number}</div><div className="project-main"><ProjectPreview featured={project.featured} /><div className="project-topline"><span>{project.category}</span><Icon size={22} /></div><h3>{project.title}</h3><p>{project.description}</p><div className="project-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{isExpanded && <div className="project-details-expanded"><span>Project details</span><p>{projectDetails[project.title]}</p></div>}</div><div className="project-features"><span className="features-label">Key features</span><ul>{project.highlights.map((feature) => <li key={feature}><Check size={15} /> {feature}</li>)}</ul><p className="project-note">{project.featured ? 'Final year project' : 'Group project · frontend focus'}</p></div><div className="project-actions"><button className="project-link project-link-muted" type="button" onClick={() => setExpandedProject(isExpanded ? null : project.title)}>{isExpanded ? 'Hide details' : 'View project details'} <ArrowUpRight size={16} /></button><button className="project-link project-link-muted" type="button" disabled>GitHub URL pending <ExternalLink size={15} /></button></div></article>; })}</div></div>
+          <div className="page-width">
+            <div className="projects-header">
+              <SectionHeading index="03" eyebrow="Featured projects" title={<>Projects with <em>purpose.</em></>} />
+              <p className="projects-summary">Academic work where research, design, and implementation meet. Explore the research, models, and tools behind each project.</p>
+            </div>
+            <div className="projects-list">
+              {projectCards.map((project) => {
+                const Icon = project.icon;
+                const isExpanded = expandedProject === project.title;
+                const projectActions = (
+                  <div className="project-actions">
+                    <button className="project-link project-link-muted" type="button" onClick={() => setExpandedProject(isExpanded ? null : project.title)}>
+                      {isExpanded ? 'Hide details' : 'View project details'} <ArrowUpRight size={16} />
+                    </button>
+                    <button className="project-link project-link-muted" type="button" disabled>
+                      GitHub URL pending <ExternalLink size={15} />
+                    </button>
+                  </div>
+                );
+                return (
+                  <article className={`project-card ${project.tone}`} key={project.title}>
+                    <div className="project-number">{project.project_number}</div>
+                    <div className="project-main">
+                      <div className="project-topline"><span>{project.category}</span><Icon size={22} /></div>
+                      <h3>{project.title}</h3>
+                      <p>{project.description}</p>
+                      <div className="project-tags">
+                        {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
+                      </div>
+                      {!project.featured && <ProjectPreview featured={false} />}
+                      {project.featured && <ProjectPreview featured />}
+                    </div>
+                    <div className="project-features">
+                      {isExpanded && (
+                        <div className="project-details-expanded">
+                          <span>Project details</span>
+                          <p>{projectDetails[project.title]}</p>
+                        </div>
+                      )}
+                      <span className="features-label">{project.featured ? 'The project involved' : 'Key features'}</span>
+                      <ul>
+                        {project.featured
+                          ? projectInvolvement.map(({ title, description }) => (
+                            <li key={title}><Check size={15} /><span><strong>{title}:</strong> {description}</span></li>
+                          ))
+                          : project.highlights.map((feature) => <li key={feature}><Check size={15} /> {feature}</li>)}
+                      </ul>
+                      {!project.featured && <p className="project-note">Group project · frontend focus</p>}
+                      {projectActions}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         <section id="certifications" className={`section-pad certification-section reveal-section${visibleSections.certifications ? ' is-visible' : ''}`} data-nav-section data-reveal aria-labelledby="certifications-title">
